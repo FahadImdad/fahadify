@@ -21,8 +21,10 @@ audio.ontimeupdate=()=>{if(audio.duration){$('seek').value=audio.currentTime/aud
 $('seek').oninput=e=>{if(audio.duration)audio.currentTime=Number(e.target.value)/1000*audio.duration};
 function next(){if(!tracks.length)return;current=shuffle?Math.floor(Math.random()*tracks.length):(current+1)%tracks.length;playIndex(current)}
 $('nextBtn').onclick=next;$('prevBtn').onclick=()=>{if(audio.currentTime>3){audio.currentTime=0;return}current=(current-1+tracks.length)%tracks.length;playIndex(current)};
-audio.onended=()=>{if(repeat===2){audio.currentTime=0;audio.play()}else if(repeat===1||current<tracks.length-1)next()};
-$('repeatBtn').onclick=()=>{repeat=(repeat+1)%3;$('repeatBtn').classList.toggle('on',repeat!==0);$('repeatBtn').textContent=repeat===2?'↻¹':'↻';$('repeatLabel').textContent=['Repeat off','Repeat all','Repeat one'][repeat]};
+audio.onended=()=>{if(repeat===1&&tracks.length>1){next()}else if(repeat===0&&current<tracks.length-1){next()}};
+function syncRepeat(){audio.loop=repeat===2;$('repeatBtn').classList.toggle('on',repeat!==0);$('repeatBtn').textContent=repeat===2?'↻¹':'↻';$('repeatBtn').setAttribute('aria-label',['Repeat off','Repeat all','Repeat one'][repeat]);$('repeatLabel').textContent=['Repeat off','Repeat all','Repeat one'][repeat]}
+syncRepeat();
+$('repeatBtn').onclick=()=>{repeat=(repeat+1)%3;syncRepeat();toast(['Repeat off','Repeat all','Repeat one'][repeat])};
 $('shuffleBtn').onclick=()=>{shuffle=!shuffle;$('shuffleBtn').classList.toggle('on',shuffle)};
 $('timerBtn').onclick=()=>{let v=prompt('Stop playback after how many minutes? Enter 0 to cancel.','30');if(v===null)return;let n=Number(v);if(!Number.isFinite(n)||n<0){toast('Enter a valid number');return}clearTimeout(sleepHandle);if(!n){toast('Sleep timer cancelled');return}sleepHandle=setTimeout(()=>{audio.pause();toast('Sleep timer finished')},n*60000);toast('Sleep timer set for '+n+' minutes')};
 $('importBtn').onclick=$('libraryImport').onclick=()=>$('fileInput').click();
